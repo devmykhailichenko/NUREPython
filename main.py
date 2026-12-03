@@ -1,37 +1,82 @@
 import requests
-import json
+from requests.exceptions import HTTPError
 
-BASE_URL = "https://jsonplaceholder.typicode.com/posts"
+ALL_POSTS_URL = "https://jsonplaceholder.typicode.com/posts/675765765"
+
+params = {
+    "userId": 1,
+    "postId": 2
+}
 
 headers = {
     "Accept": "application/json",
-    "User-Agent": "Python example v 1.1"
+    "Content-Type": "application/json",
 }
 
-params = {
-    "userId": 1
-}
-
-response = requests.get(
-    BASE_URL,
-    headers=headers,
-    params=params
+posts_response = requests.get(
+    ALL_POSTS_URL,
+    params=params,
+    headers=headers
 )
 
-new_post = {
-    "title": "My first post",
-    "body": "This is my first",
-    "userId": 1
-}
+posts_data = posts_response.json()
+posts_text = posts_response.text
 
-response_post = requests.post(
-    BASE_URL,
-    headers={"Content-Type": "application/json"},
-    json=new_post
+print(
+    posts_response.url,
+    posts_response.status_code,
+    posts_response.ok
 )
 
+def create_post(url):
+    response_post = requests.post(url, json={
+        "userId": 1,
+        "title": "my first post",
+        "body": "my first post body"
+    })
 
-if response_post.status_code == 200:
-    print(response_post, response_post.json())
+    response_post.raise_for_status()
+
+    print(
+        response_post.json(),
+        response_post.ok,
+        response_post.status_code
+    )
+
+try:
+    create_post("https://jsonplaceholder.typicode.com/posts/")
+except HTTPError as e:
+    print("POST ERROR", e)
+
+#venv що таке, активація
+#macos/linux source .venv/bin/activate
+#windows PS .venv\Scripts\Activate.ps1
+#windows cmd .venv\Scripts\activate.bat
+
+#Як зберегти та відновити залежності проєкту?
+#Відновлюємо залежності
+
+#обробка помилок
+#обробка помилок requests
+def math_operation(num1, num2):
+    if num2 == 0:
+        raise ZeroDivisionError("division by zero")
+    return num1 / num2
+
+
+try:
+    math_operation(78, 0)
+except Exception as e:
+    print(e)
+
+try:
+    result = 45 / 45
+    number = int(45.4)
+except Exception as error:
+    print("ERROR found!", type(error))
 else:
-    print("ERROR")
+    print("All's good!")
+finally:
+    print("FINAL CALL")
+
+print("END!")
